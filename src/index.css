@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-warm-bg: #FAF7F2;       /* Warm off-white organic linen backdrop */
+  --color-warm-dark: #FFFFFF;     /* Solid premium high-contrast card sheets */
+  --color-warm-panel: rgba(255, 255, 255, 0.9);
+  --color-sage-green: #566E58;    /* Calm organic forest sage green */
+  --color-earth-clay: #C06C54;    /* Deep nurturing earthy terracotta clay */
+  --color-dark-charcoal: #1E1B18; /* High-contrast solid dark charcoal primary text */
+  --color-honey-gold: #D18D37;    /* Comforting honey amber tone */
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-warm-bg);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(86, 110, 88, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(192, 108, 84, 0.04) 0%, transparent 40%);
+  color: var(--color-dark-charcoal);
+  overflow-x: hidden;
+  background-attachment: fixed;
+}
+
+/* Custom Scrollbar for organic wellness theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(30, 27, 24, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(86, 110, 88, 0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 108, 84, 0.5);
+}
+
+.animate-twinkle {
+  display: none !important;
+}
+
+/* Warm organic board helper */
+.wellness-glass {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 27, 24, 0.07);
+  box-shadow: 0 4px 20px -2px rgba(30, 27, 24, 0.06), 0 2px 8px -1px rgba(30, 27, 24, 0.03);
+}
+
+.wellness-glass-glow {
+  box-shadow: 0 10px 30px -5px rgba(86, 110, 88, 0.08);
+}

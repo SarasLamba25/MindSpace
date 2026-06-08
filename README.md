@@ -1,11 +1,93 @@
-<div align="center">
+# 🍃 MindSpace - Personal Wellness Balance & Soul Companion
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+MindSpace is a highly polished, full-stack personal wellness companion and mental hygiene assistant designed to lower cortisol feedback loops, restore emotional homeostasis, and organize personal cycles seamlessly. 
 
-  <h1>Built with AI Studio</h2>
+The application is built on top of a highly responsive, modern React dashboard backed by a secure Node.js (Express) server that features deep, server-authenticated integrations to both the **Gemini API** (for conversational soul-guidance analysis and emotional tone mapping) and **Google Sheets OAuth** (for secure, real-time client-to-cloud workspace mirrors).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+---
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## ✨ Features
 
-</div>
+### 1. ⚓ Mindfulness Anchor Hub
+A multi-modal micro-meditation chamber designed to soothe nervous system responses in real time:
+- **Box Breathing (4-4-4-4)**: Resonant breathing loop to build focal control and carbon dioxide tolerance.
+- **Relaxing Breath (4-7-8)**: Inspired by Dr. Andrew Weil's traditional pranayama technique to down-regulate acute fight-or-flight stress.
+- **5-4-3-2-1 Sensory Grounding Rule**: A step-by-step interactive guidance chamber anchoring users into immediate real-world coordinates across 5 sights, 4 physical tactile feelings, 3 auditory elements, 2 scents, and 1 taste.
+
+### 2. 🦮 AI Companion & Reflection Guide
+- Selectable compassionate human and animal archetypes (e.g., *Caring Partner*, *Zen Master*, *Supportive Fox*).
+- Dynamic conversational inputs paired with emotional tone analytics tracking Distress Levels, Openness Percentage, Happiness points, and identified wellness themes.
+
+### 3. 📊 Daily Emotional Insights Analytics
+- Interactive canvas charts mapping cognitive climates and emotional timeline progress.
+- Clean vector dashboards tracking user growth markers powered by `recharts`.
+
+### 4. 🩸 Comprehensive Period & Routine Care
+- High-density period tracker with granular symptom logging, customized period duration metrics, and average cycle tracking.
+- Automated routine suggestions matched directly to cycle stages.
+
+### 5. 🗃️ Google Sheets Cloud Sync
+- Real-time OAuth authentication proxy yielding zero public data vulnerability.
+- Automated creation and incremental updating of dual-worksheet logs:
+  - `"Reflection Logs"`: Mapping chat history, cognitive analytics, and thematic companion insights.
+  - `"Period Care Logs"`: Syncing cycle length, status, and wellness symptom anchors.
+
+---
+
+## 🛠️ Stack & Technologies
+
+- **Frontend**: React 18, Vite, TypeScript, Tailwind CSS, Framer Motion (`motion/react`) for fluid component transitions.
+- **Backend Service**: Node.js, Express, dynamic proxy redirects with secure environment mapping.
+- **API integrations**: Google Cloud OAuth 2.0 Client credentials flow, Google Sheets API v4, Google Gemini API Developer SDK.
+
+---
+
+## 🚀 Setting Up the Repository Locally
+
+### 1. Clone the repository:
+```bash
+git clone https://github.com/YOUR_USERNAME/mindspace-wellness.git
+cd mindspace-wellness
+```
+
+### 2. Install dependencies:
+```bash
+npm install
+```
+
+### 3. Configure the Environment:
+Create a `.env` file in the root directory (using the variables declared in `.env.example` as a checklist blueprint):
+
+```env
+# Google Gemini API key used for conversational reflection helpers
+GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+
+# Google Cloud OAuth client credentials (for Google Sheets sync)
+GOOGLE_CLIENT_ID="YOUR_GOOGLE_CLIENT_ID"
+GOOGLE_CLIENT_SECRET="YOUR_GOOGLE_CLIENT_SECRET"
+
+# Development deployment runtime URL
+APP_URL="http://localhost:3000"
+```
+
+> 💡 *Note: To generate `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, create a Web Client OAuth Credential inside the [Google Cloud Console Credentials Panel](https://console.cloud.google.com/apis/credentials). Ensure that your `Authorized Redirect URIs` list includes `http://localhost:3000/auth/callback`.*
+
+### 4. Run the Development Server:
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) to view your local companion interface!
+
+### 5. Compile for Production:
+```bash
+# Builds the production assets and bundles the Express server using esbuild
+npm run build
+
+# Start the compiled production program
+npm run start
+```
+
+---
+
+## 🔒 Security Design
+The application establishes strict server-side boundary proxies. Secret API keys (`GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY`) **never** reach browsers or client log outputs. Web authentication parameters utilize dynamically negotiated target callback URIs matching the hosting runtime context, mitigating cross-site scripting vulnerabilities.
