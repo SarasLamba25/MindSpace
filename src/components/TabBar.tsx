@@ -1,0 +1,33 @@
+import { Activity, Brain, Calendar, Feather, FileSpreadsheet, ShieldAlert } from "lucide-react";
+import type { TabId } from "../constants";
+
+const TABS: { id: TabId; label: string; Icon: typeof Activity }[] = [
+  { id: "insights", label: "Landscape", Icon: Activity },
+  { id: "period", label: "Period Care", Icon: Calendar },
+  { id: "relief", label: "Relief Rituals", Icon: Brain },
+  { id: "breathing", label: "Anchor", Icon: Feather },
+  { id: "safety", label: "Circle", Icon: ShieldAlert },
+  { id: "sheets", label: "Google Sheets Sync", Icon: FileSpreadsheet },
+];
+
+export default function TabBar({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) {
+  return (
+    <div role="tablist" className="flex overflow-x-auto bg-violet-950/50 border border-violet-900/40 p-1 rounded-2xl gap-1 shrink-0 scrollbar-none">
+      {TABS.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          id={`tab-${id}`}
+          role="tab"
+          aria-selected={active === id}
+          onClick={() => onChange(id)}
+          className={`px-3 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
+            active === id ? "bg-cyan-500 text-warm-bg shadow-sm font-bold" : "text-dark-charcoal/70 hover:bg-violet-900/30 hover:text-dark-charcoal"
+          }`}
+        >
+          <Icon className="w-3.5 h-3.5" />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

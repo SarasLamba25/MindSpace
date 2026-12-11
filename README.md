@@ -18,7 +18,9 @@ A multi-modal micro-meditation chamber designed to soothe nervous system respons
 - Selectable compassionate human and animal archetypes (e.g., *Caring Partner*, *Zen Master*, *Supportive Fox*).
 - Dynamic conversational inputs paired with emotional tone analytics tracking Distress Levels, Openness Percentage, Happiness points, and identified wellness themes.
 
-### 3. 📊 Daily Emotional Insights Analytics
+### 3. 📊 Daily Emotional Insights Analytics & Distress Outlook
+- A **distress outlook** card projects the next few check-ins from the AI-scored distress trend (smoothed level + damped slope) and flags a risk level. It is an explainable heuristic for reflection, not a clinical prediction.
+- Crisis language is detected on the server independently of the AI model; helplines are always shown, even if the AI service is down.
 - Interactive canvas charts mapping cognitive climates and emotional timeline progress.
 - Clean vector dashboards tracking user growth markers powered by `recharts`.
 
@@ -36,7 +38,7 @@ A multi-modal micro-meditation chamber designed to soothe nervous system respons
 
 ## 🛠️ Stack & Technologies
 
-- **Frontend**: React 18, Vite, TypeScript, Tailwind CSS, Framer Motion (`motion/react`) for fluid component transitions.
+- **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, Framer Motion (`motion/react`) for fluid component transitions.
 - **Backend Service**: Node.js, Express, dynamic proxy redirects with secure environment mapping.
 - **API integrations**: Google Cloud OAuth 2.0 Client credentials flow, Google Sheets API v4, Google Gemini API Developer SDK.
 
@@ -89,5 +91,26 @@ npm run start
 
 ---
 
+## 🧱 Project Structure
+```
+server.ts                  Express entry (createApp + Vite/static serving)
+src/server/                config, Gemini client (structured JSON output), safety, rate limit, routes/
+src/shared/helplines.ts    Helpline numbers shared by server and UI
+src/hooks/                 usePersistentState, useChat, useGoogleSheets
+src/lib/                   prediction (distress outlook), relief, export, storage, sheets
+src/components/            Header, SignInView, ChatPanel, TabBar, panels, dashboards
+tests/                     npm test (node:test via tsx)
+```
+
+## 🧪 Tests
+```bash
+npm test        # unit tests for the forecast, safety detection, parsing and API routes
+npm run lint    # type-check
+```
+
 ## 🔒 Security Design
 The application establishes strict server-side boundary proxies. Secret API keys (`GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY`) **never** reach browsers or client log outputs. Web authentication parameters utilize dynamically negotiated target callback URIs matching the hosting runtime context, mitigating cross-site scripting vulnerabilities.
+
+- OAuth uses a one-time `state` value; the popup posts tokens only to this app's own origin, and the receiving page ignores messages from any other origin.
+- All text shown on the OAuth popup pages is HTML-escaped. `/api/chat` validates and size-limits input and is rate limited per IP.
+- Set `APP_URL` in production so the OAuth redirect URI is stable behind proxies.

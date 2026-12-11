@@ -154,10 +154,10 @@ export default function EmotionalInsightsDashboard({ messages }: EmotionalInsigh
       </div>
 
       {/* Main Grid: Temporal Graph & Mental Cartography split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-6">
 
         {/* Chart zone */}
-        <div className="lg:col-span-8 rounded-3xl wellness-glass p-6 border-violet-500/15 flex flex-col justify-between">
+        <div className="rounded-3xl wellness-glass p-6 border-violet-500/15 flex flex-col justify-between">
           <div className="mb-4">
             <div className="flex items-center gap-2 mb-1 text-sage-green">
               <Activity className="w-4 h-4" />
@@ -210,7 +210,7 @@ export default function EmotionalInsightsDashboard({ messages }: EmotionalInsigh
         </div>
 
         {/* Cognitive Landscape Tracker (How they think) */}
-        <div className="lg:col-span-4 rounded-3xl wellness-glass p-5 border-violet-500/15 flex flex-col justify-between">
+        <div className="rounded-3xl wellness-glass p-5 border-violet-500/15 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-3 text-sage-green">
               <Brain className="w-4 h-4 text-sage-green" />
