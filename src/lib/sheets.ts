@@ -98,14 +98,15 @@ export async function syncDataToSpreadsheet(
     ["Self-Compassion Dashboard Property", "Value / Metric State"],
     ["Sync Time Stamp", new Date().toLocaleString()],
     ["Period Care Active", menstrualData.isActive ? "Yes" : "No"],
-    ["Logged Period Start Dates", cycles.map((c) => c.start).join(", ") || "None logged"],
+    ["Logged Period Start Dates", menstrualData.isActive ? cycles.map((c) => c.start).join(", ") || "None logged" : "Period Care is off"],
     ["Average Cycle Length (Days)", stats.personal ? stats.cycleLength : `${stats.cycleLength} (default estimate)`],
     ["Typical Period Length (Days)", stats.periodLength],
     ["Cycle Regularity", stats.regularity],
-    ["Predicted Next Period", next ? `${next.nextStart} (likely ${next.earliest} to ${next.latest})` : "Not enough data"],
+    ["Predicted Next Period", !menstrualData.isActive ? "Period Care is off" : next ? `${next.nextStart} (likely ${next.earliest} to ${next.latest})` : "Not enough data"],
   ];
   const logHeaders = ["Date", "Phase", "Flow", "Pain (0-10)", "Mood (1-5)", "Energy (1-5)", "Symptoms", "Note"];
-  const logRows = Object.entries(menstrualData.logs)
+  // When Period Care is hidden, no cycle details leave the device.
+  const logRows = !menstrualData.isActive ? [] : Object.entries(menstrualData.logs)
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-400)
     .map(([date, l]) => [date, phaseOn(menstrualData, date, stats)?.phase ?? "", l.flow ?? "", l.pain ?? "", l.mood ?? "", l.energy ?? "", l.symptoms.join(", "), l.note ?? ""]);

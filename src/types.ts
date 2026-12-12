@@ -30,6 +30,7 @@ export interface UserProfile {
   avatar: string; // emoji or designator
   signedIn: boolean;
   interests: string[]; // default interests
+  periodCareEnabled?: boolean; // optional feature; when unset, follows older saved data
 }
 
 export type Flow = "none" | "spotting" | "light" | "medium" | "heavy";

@@ -6,7 +6,7 @@ import { usePersistentState } from "./hooks/usePersistentState";
 import { useChat } from "./hooks/useChat";
 import { useGoogleSheets } from "./hooks/useGoogleSheets";
 import { buildNotes, downloadText } from "./lib/export";
-import { DEFAULT_PERIOD, cycleStats, normalizePeriod, phaseOn, todayISO } from "./lib/cycle";
+import { DEFAULT_PERIOD, cycleStats, isPeriodCareEnabled, normalizePeriod, phaseOn, todayISO } from "./lib/cycle";
 import { getReliefSuggestions } from "./lib/relief";
 import { loadString, saveString } from "./lib/storage";
 import Header from "./components/Header";
@@ -21,7 +21,7 @@ import EmotionalInsightsDashboard from "./components/EmotionalInsightsDashboard"
 import DistressForecastCard from "./components/DistressForecastCard";
 import SafetyProtocols from "./components/SafetyProtocols";
 
-const DEFAULT_PROFILE: UserProfile = { name: "Caring Friend", avatar: "🦊", signedIn: false, interests: ["Music", "Reading", "Nature Walk"] };
+const DEFAULT_PROFILE: UserProfile = { name: "Caring Friend", avatar: "🦊", signedIn: false, interests: ["Music", "Reading", "Nature Walk"], periodCareEnabled: false };
 
 const archetypeFor = (name: string) => COMPANION_ARCHETYPES.find((a) => a.name === name) ?? COMPANION_ARCHETYPES[0];
 
@@ -32,10 +32,19 @@ export default function App() {
   const [companionAvatar, setCompanionAvatar] = useState(() => loadString(STORAGE_KEYS.companionAvatar, COMPANION_ARCHETYPES[0].icon));
   const [activeTab, setActiveTab] = useState<TabId>("insights");
 
+  const periodCareOn = isPeriodCareEnabled(profile.periodCareEnabled, period);
+
+  // Turning it off hides the feature but keeps the saved data, so turning it back on loses nothing.
+  const setPeriodCare = (on: boolean) => {
+    setProfile({ ...profile, periodCareEnabled: on });
+    setPeriod({ ...period, isActive: on });
+    if (!on && activeTab === "period") setActiveTab("insights");
+  };
+
   // Only the phase name is shared, and only if the user opted in.
   const cyclePhase = useMemo(
-    () => (period.isActive && period.shareWithCompanion ? phaseOn(period, todayISO(), cycleStats(period))?.phase : undefined),
-    [period]
+    () => (periodCareOn && period.shareWithCompanion ? phaseOn(period, todayISO(), cycleStats(period))?.phase : undefined),
+    [period, periodCareOn]
   );
   const chat = useChat(archetypeFor(companionName).greeting, cyclePhase);
   const sheets = useGoogleSheets();
@@ -89,6 +98,8 @@ export default function App() {
             onProfileChange={setProfile}
             companionName={companionName}
             onCompanionChange={chooseCompanion}
+            periodCareOn={periodCareOn}
+            onPeriodCareChange={setPeriodCare}
             onSubmit={signIn}
           />
         ) : (
@@ -113,7 +124,15 @@ export default function App() {
             />
 
             <section className="lg:col-span-5 flex flex-col gap-6">
-              <TabBar active={activeTab} onChange={setActiveTab} />
+              <TabBar
+                active={activeTab}
+                onChange={setActiveTab}
+                periodCareOn={periodCareOn}
+                onAddPeriodCare={() => {
+                  setPeriodCare(true);
+                  setActiveTab("period");
+                }}
+              />
 
               <div className="flex-1">
                 <AnimatePresence mode="wait">
@@ -123,7 +142,9 @@ export default function App() {
                       <EmotionalInsightsDashboard messages={chat.messages} />
                     </motion.div>
                   )}
-                  {activeTab === "period" && <PeriodPanel key="period" data={period} onChange={setPeriod} messages={chat.messages} interests={profile.interests} />}
+                  {activeTab === "period" && periodCareOn && (
+                    <PeriodPanel key="period" data={period} onChange={setPeriod} messages={chat.messages} interests={profile.interests} onHide={() => setPeriodCare(false)} />
+                  )}
                   {activeTab === "relief" && <ReliefPanel key="relief" suggestions={suggestions} />}
                   {activeTab === "breathing" && (
                     <motion.div key="breathing" {...tabMotion}>

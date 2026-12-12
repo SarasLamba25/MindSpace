@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { AlertTriangle, Calendar, Heart, Lightbulb, Lock, Sparkles, Trash2, X } from "lucide-react";
+import { AlertTriangle, Calendar, Heart, Lightbulb, Sparkles, Trash2, X } from "lucide-react";
 import type { DayLog, MenstrualCycle, Message } from "../types";
 import {
   DEFAULT_PERIOD, PHASE_INFO, addCycleStart, addDays, cycleStats, daysBetween, endPeriod, healthFlags, moodByPhase,
@@ -15,13 +15,14 @@ interface Props {
   onChange: (next: MenstrualCycle) => void;
   messages: Message[];
   interests: string[];
+  onHide: () => void; // hides the feature but keeps the data on this device
 }
 
 const fmt = (iso: string) => new Date(parseISO(iso)).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const card = "p-4 rounded-2xl bg-violet-950/5 border border-violet-900/10";
 const heading = "text-[10px] font-mono uppercase tracking-wider text-sage-green font-bold";
 
-export default function PeriodPanel({ data, onChange, messages, interests }: Props) {
+export default function PeriodPanel({ data, onChange, messages, interests, onHide }: Props) {
   const today = todayISO();
   const [selected, setSelected] = useState(today);
   const [error, setError] = useState<string | null>(null);
@@ -62,28 +63,7 @@ export default function PeriodPanel({ data, onChange, messages, interests }: Pro
         <p className="text-xs text-dark-charcoal/60">Learns your own rhythm from what you log, then tailors predictions, tips and insights to you.</p>
       </div>
 
-      <div className={`${card} flex items-center justify-between`}>
-        <div>
-          <span className="text-xs font-semibold block">Turn on Period Care</span>
-          <span className="text-[10px] text-dark-charcoal/50">Everything stays on this device unless you choose Google Sheets sync</span>
-        </div>
-        <button
-          id="btn-period-active-toggle"
-          onClick={() => onChange({ ...data, isActive: !data.isActive })}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${data.isActive ? "bg-rose-500 text-white shadow-sm" : "bg-violet-900/10 text-dark-charcoal/80 border border-violet-700/30"}`}
-        >
-          {data.isActive ? "On" : "Off"}
-        </button>
-      </div>
-
-      {!data.isActive && (
-        <div className={`${card} text-center text-xs text-dark-charcoal/50 italic leading-relaxed flex flex-col items-center gap-2`}>
-          <Lock className="w-4 h-4" />
-          Private by design. Turn it on to log your cycle and get predictions that learn from you.
-        </div>
-      )}
-
-      {data.isActive && (
+      {(
         <>
           {/* Where am I now */}
           {!latest ? (
@@ -227,6 +207,9 @@ export default function PeriodPanel({ data, onChange, messages, interests }: Pro
                 <span className="text-dark-charcoal/60">So it can be more understanding on harder days. Only the phase name (like "pre-period days") is sent, never your dates or logs.</span>
               </span>
             </label>
+            <button id="btn-hide-period-care" onClick={onHide} className="block text-[11px] font-semibold text-dark-charcoal/70 underline cursor-pointer">
+              Hide Period Care (your data stays saved on this device)
+            </button>
             <button
               onClick={() => {
                 if (window.confirm("Delete all your period data from this device? This can't be undone.")) onChange({ ...DEFAULT_PERIOD, cycles: [], logs: {} });

@@ -29,6 +29,10 @@ export function isValidISO(s: unknown): s is string {
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
+// Period Care is an optional feature. People who used it before the option existed keep it.
+export const isPeriodCareEnabled = (profileFlag: boolean | undefined, period: Pick<MenstrualCycle, "isActive">): boolean =>
+  profileFlag ?? period.isActive;
+
 // ---------- data hygiene / migration ----------
 export const DEFAULT_PERIOD: MenstrualCycle = {
   isActive: false,

@@ -10,10 +10,18 @@ const TABS: { id: TabId; label: string; Icon: typeof Activity }[] = [
   { id: "sheets", label: "Google Sheets Sync", Icon: FileSpreadsheet },
 ];
 
-export default function TabBar({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) {
+interface Props {
+  active: TabId;
+  onChange: (id: TabId) => void;
+  periodCareOn: boolean;
+  onAddPeriodCare: () => void;
+}
+
+export default function TabBar({ active, onChange, periodCareOn, onAddPeriodCare }: Props) {
+  const tabs = TABS.filter((t) => t.id !== "period" || periodCareOn);
   return (
     <div role="tablist" className="flex overflow-x-auto bg-violet-950/50 border border-violet-900/40 p-1 rounded-2xl gap-1 shrink-0 scrollbar-none">
-      {TABS.map(({ id, label, Icon }) => (
+      {tabs.map(({ id, label, Icon }) => (
         <button
           key={id}
           id={`tab-${id}`}
@@ -28,6 +36,15 @@ export default function TabBar({ active, onChange }: { active: TabId; onChange: 
           <span>{label}</span>
         </button>
       ))}
+      {!periodCareOn && (
+        <button
+          id="btn-add-period-care"
+          onClick={onAddPeriodCare}
+          className="px-3 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 border border-dashed border-rose-400/60 text-rose-700 hover:bg-rose-500/10 cursor-pointer"
+        >
+          + Period Care
+        </button>
+      )}
     </div>
   );
 }

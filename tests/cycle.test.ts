@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   addCycleStart, addDays, cycleStats, daysBetween, endPeriod, healthFlags, isValidISO, localISO, moodByPhase,
-  normalizePeriod, phaseOn, predictNext, removeCycle, setDayLog, symptomPatterns, DEFAULT_PERIOD,
+  isPeriodCareEnabled, normalizePeriod, phaseOn, predictNext, removeCycle, setDayLog, symptomPatterns, DEFAULT_PERIOD,
 } from "../src/lib/cycle";
 import { getCareTips } from "../src/lib/periodCare";
 import type { MenstrualCycle, Message } from "../src/types";
@@ -162,4 +162,11 @@ test("care tips respond to symptoms, phase, interests and warn on strong pain", 
   assert.match(titles, /partly your cycle/);
   assert.ok(tips.length <= 5);
   assert.ok(getCareTips({ phase: null, daysUntil: null, symptoms: [], interests: [] }).length === 0);
+});
+
+test("Period Care is optional: off by default, explicit choice wins, earlier users keep it", () => {
+  assert.equal(isPeriodCareEnabled(undefined, DEFAULT_PERIOD), false);
+  assert.equal(isPeriodCareEnabled(true, DEFAULT_PERIOD), true);
+  assert.equal(isPeriodCareEnabled(false, { isActive: true }), false);
+  assert.equal(isPeriodCareEnabled(undefined, { isActive: true }), true);
 });

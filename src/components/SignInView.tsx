@@ -9,10 +9,12 @@ interface Props {
   onProfileChange: (p: UserProfile) => void;
   companionName: string;
   onCompanionChange: (name: string, avatar: string) => void;
+  periodCareOn: boolean;
+  onPeriodCareChange: (on: boolean) => void;
   onSubmit: () => void;
 }
 
-export default function SignInView({ profile, onProfileChange, companionName, onCompanionChange, onSubmit }: Props) {
+export default function SignInView({ profile, onProfileChange, companionName, onCompanionChange, periodCareOn, onPeriodCareChange, onSubmit }: Props) {
   const handleSignIn = (e: FormEvent) => {
     e.preventDefault();
     onSubmit();
@@ -122,6 +124,28 @@ export default function SignInView({ profile, onProfileChange, companionName, on
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Optional features */}
+                <div>
+                  <label className="block text-xs font-mono text-sage-green uppercase tracking-widest mb-2 font-bold">Optional Features</label>
+                  <label
+                    htmlFor="chk-period-care-option"
+                    className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition ${periodCareOn ? "bg-rose-500/10 border-rose-400/60" : "bg-violet-950/5 border-violet-900/15 hover:border-violet-700"}`}
+                  >
+                    <input
+                      id="chk-period-care-option"
+                      type="checkbox"
+                      checked={periodCareOn}
+                      onChange={(e) => onPeriodCareChange(e.target.checked)}
+                      className="mt-1 accent-rose-500"
+                    />
+                    <span className="text-xs leading-relaxed">
+                      <b className="text-sm font-serif">🩸 Period Care</b>
+                      <br />
+                      <span className="text-dark-charcoal/60">A private period tracker with predictions and care tips that learn your own cycle. Entirely optional, and you can add or hide it any time.</span>
+                    </span>
+                  </label>
                 </div>
 
                 {/* Submit to alignment login */}

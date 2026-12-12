@@ -24,7 +24,8 @@ A multi-modal micro-meditation chamber designed to soothe nervous system respons
 - Interactive canvas charts mapping cognitive climates and emotional timeline progress.
 - Clean vector dashboards tracking user growth markers powered by `recharts`.
 
-### 4. 🩸 Personal Period Care
+### 4. 🩸 Personal Period Care (optional)
+- Off by default. Choose it at sign-in or add it later with the "+ Period Care" button; you can hide it any time and your saved data stays on the device.
 - Learns **your own** cycle length, period length and regularity from the periods you log (falls back to a 28-day estimate until it has data), and predicts the next period as a date range with a countdown.
 - Shows today's phase (period days, fresh-start, mid-cycle, slow-down, pre-period) on a calendar and phase bar.
 - Daily log: flow, pain, mood, energy, symptoms and a private note.
