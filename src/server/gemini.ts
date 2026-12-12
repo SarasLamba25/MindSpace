@@ -1,6 +1,7 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { config, isConfigured } from "./config";
-import { SYSTEM_INSTRUCTION } from "./prompt";
+import { SYSTEM_INSTRUCTION, cycleNote } from "./prompt";
+import type { Phase } from "../shared/phases";
 
 export interface Analysis {
   tone: string;
@@ -101,7 +102,7 @@ export function parseModelOutput(rawText: string): { reply: string; analysis: An
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function generateChat(history: ChatTurn[]): Promise<{ reply: string; analysis: Analysis; model: string }> {
+export async function generateChat(history: ChatTurn[], options: { cyclePhase?: Phase } = {}): Promise<{ reply: string; analysis: Analysis; model: string }> {
   const ai = getClient();
   const contents = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
   let lastError: unknown = null;
@@ -114,7 +115,7 @@ export async function generateChat(history: ChatTurn[]): Promise<{ reply: string
           model,
           contents,
           config: {
-            systemInstruction: SYSTEM_INSTRUCTION,
+            systemInstruction: options.cyclePhase ? SYSTEM_INSTRUCTION + cycleNote(options.cyclePhase) : SYSTEM_INSTRUCTION,
             temperature: 0.7,
             responseMimeType: "application/json",
             responseSchema: RESPONSE_SCHEMA,

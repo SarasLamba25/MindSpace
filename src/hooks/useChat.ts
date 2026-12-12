@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Message } from "../types";
 import { STORAGE_KEYS } from "../constants";
+import type { Phase } from "../shared/phases";
 import { usePersistentState } from "./usePersistentState";
 
 const makeMessage = (role: Message["role"], text: string, analysis?: Message["analysis"]): Message => ({
@@ -11,7 +12,10 @@ const makeMessage = (role: Message["role"], text: string, analysis?: Message["an
   analysis,
 });
 
-export function useChat(defaultGreeting: string) {
+// `cyclePhase` is only passed when the user opted in to sharing it with the companion.
+export function useChat(defaultGreeting: string, cyclePhase?: Phase) {
+  const phaseRef = useRef(cyclePhase);
+  phaseRef.current = cyclePhase;
   const [messages, setMessages] = usePersistentState<Message[]>(STORAGE_KEYS.chats, []);
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -29,7 +33,7 @@ export function useChat(defaultGreeting: string) {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chatHistory: history.map((m) => ({ role: m.role, text: m.text })) }),
+          body: JSON.stringify({ chatHistory: history.map((m) => ({ role: m.role, text: m.text })), cyclePhase: phaseRef.current }),
         });
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));

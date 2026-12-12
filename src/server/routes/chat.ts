@@ -3,6 +3,7 @@ import { generateChat, DEFAULT_ANALYSIS, type ChatTurn } from "../gemini";
 import { detectCrisis } from "../safety";
 import { rateLimit } from "../rateLimit";
 import { crisisNote, HELPLINES } from "../../shared/helplines";
+import { PHASES, type Phase } from "../../shared/phases";
 
 const MAX_TURNS = 30;
 const MAX_TEXT = 2000;
@@ -22,6 +23,11 @@ export function parseHistory(body: any): ChatTurn[] | null {
   return turns;
 }
 
+// Only a known phase name is accepted, so nothing else can be smuggled into the prompt.
+export function parsePhase(body: any): Phase | undefined {
+  return PHASES.find((p) => p === body?.cyclePhase);
+}
+
 export const chatRouter = Router();
 
 chatRouter.post("/chat", rateLimit(20, 60_000), async (req, res) => {
@@ -33,7 +39,7 @@ chatRouter.post("/chat", rateLimit(20, 60_000), async (req, res) => {
   const crisis = detectCrisis(history[history.length - 1].text);
 
   try {
-    const { reply, analysis, model } = await generateChat(history);
+    const { reply, analysis, model } = await generateChat(history, { cyclePhase: parsePhase(req.body) });
     console.log(`[chat] answered with ${model}${crisis ? " (crisis flagged)" : ""}`);
 
     if (crisis) {

@@ -24,9 +24,13 @@ A multi-modal micro-meditation chamber designed to soothe nervous system respons
 - Interactive canvas charts mapping cognitive climates and emotional timeline progress.
 - Clean vector dashboards tracking user growth markers powered by `recharts`.
 
-### 4. 🩸 Comprehensive Period & Routine Care
-- High-density period tracker with granular symptom logging, customized period duration metrics, and average cycle tracking.
-- Automated routine suggestions matched directly to cycle stages.
+### 4. 🩸 Personal Period Care
+- Learns **your own** cycle length, period length and regularity from the periods you log (falls back to a 28-day estimate until it has data), and predicts the next period as a date range with a countdown.
+- Shows today's phase (period days, fresh-start, mid-cycle, slow-down, pre-period) on a calendar and phase bar.
+- Daily log: flow, pain, mood, energy, symptoms and a private note.
+- Personal insights from your own logs: when each symptom usually shows up, and whether chat-check-in stress rises in a particular phase.
+- Care tips tailored to today's symptoms, phase, interests and recent stress. Gentle "worth mentioning to a doctor" notes for patterns like very short or long cycles or repeated severe pain. These are prompts, not diagnoses.
+- Private by default: data stays on the device. An opt-in switch lets the AI companion know only the phase name, never dates or logs. Delete-all button included. Google Sheets sync writes the cycle summary and daily log when you choose to sync.
 
 ### 5. 🗃️ Google Sheets Cloud Sync
 - Real-time OAuth authentication proxy yielding zero public data vulnerability.

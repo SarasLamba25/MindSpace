@@ -32,10 +32,27 @@ export interface UserProfile {
   interests: string[]; // default interests
 }
 
+export type Flow = "none" | "spotting" | "light" | "medium" | "heavy";
+
+export interface CycleEntry {
+  start: string; // YYYY-MM-DD, first day of a period
+  end?: string; // YYYY-MM-DD, last day of that period
+}
+
+export interface DayLog {
+  flow?: Flow;
+  pain?: number; // 0-10
+  mood?: number; // 1-5
+  energy?: number; // 1-5
+  symptoms: string[];
+  note?: string;
+}
+
 export interface MenstrualCycle {
   isActive: boolean;
-  lastDate?: string; // YYYY-MM-DD
-  cycleLength: number; // default 28
-  periodDuration: number; // default 5
-  loggedSymptoms: string[]; // cramping, mood swings, fatigue, etc.
+  cycleLength: number; // fallback until enough history exists
+  periodDuration: number; // fallback until enough history exists
+  cycles: CycleEntry[]; // history of periods, the basis for personal predictions
+  logs: Record<string, DayLog>; // keyed by YYYY-MM-DD
+  shareWithCompanion: boolean; // opt-in: tell the AI companion the cycle phase (never dates)
 }

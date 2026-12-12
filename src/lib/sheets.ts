@@ -1,4 +1,5 @@
 import { Message, MenstrualCycle } from "../types";
+import { cycleStats, phaseOn, predictNext, sortedCycles, todayISO } from "./cycle";
 
 /**
  * Creates a brand new MindSpace spreadsheet with two separate worksheets:
@@ -89,25 +90,28 @@ export async function syncDataToSpreadsheet(
     values: [reflectionHeaders, ...reflectionRows],
   };
 
-  // 2. Prepare Period Care Logs dataset
-  const symptomsStr = menstrualData.loggedSymptoms && menstrualData.loggedSymptoms.length > 0
-    ? menstrualData.loggedSymptoms.join(", ")
-    : "None logged";
-
-  const periodRows = [
+  // 2. Prepare Period Care Logs dataset: a summary block, then one row per logged day
+  const stats = cycleStats(menstrualData);
+  const next = predictNext(menstrualData, todayISO(), stats);
+  const cycles = sortedCycles(menstrualData.cycles);
+  const summary: (string | number)[][] = [
     ["Self-Compassion Dashboard Property", "Value / Metric State"],
     ["Sync Time Stamp", new Date().toLocaleString()],
-    ["Period Status Active", menstrualData.isActive ? "Yes, Logging Active" : "No/Off"],
-    ["Start Date of Last Period", menstrualData.lastDate || "No date established"],
-    ["Average Cycle Length (Days)", `${menstrualData.cycleLength} days`],
-    ["Typical Length of Period (Days)", `${menstrualData.periodDuration} days`],
-    ["Logged Symptoms This Cycle", symptomsStr],
-    ["Active Mindful Anchor Practice", "Resonant Breathing Loop Active"],
-    ["Storage Method", "Google Sheets Cloud Sync (Encrypted Client Storage)"],
+    ["Period Care Active", menstrualData.isActive ? "Yes" : "No"],
+    ["Logged Period Start Dates", cycles.map((c) => c.start).join(", ") || "None logged"],
+    ["Average Cycle Length (Days)", stats.personal ? stats.cycleLength : `${stats.cycleLength} (default estimate)`],
+    ["Typical Period Length (Days)", stats.periodLength],
+    ["Cycle Regularity", stats.regularity],
+    ["Predicted Next Period", next ? `${next.nextStart} (likely ${next.earliest} to ${next.latest})` : "Not enough data"],
   ];
+  const logHeaders = ["Date", "Phase", "Flow", "Pain (0-10)", "Mood (1-5)", "Energy (1-5)", "Symptoms", "Note"];
+  const logRows = Object.entries(menstrualData.logs)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-400)
+    .map(([date, l]) => [date, phaseOn(menstrualData, date, stats)?.phase ?? "", l.flow ?? "", l.pain ?? "", l.mood ?? "", l.energy ?? "", l.symptoms.join(", "), l.note ?? ""]);
 
   const periodBody = {
-    values: periodRows,
+    values: [...summary, [], logHeaders, ...logRows],
   };
 
   // 3. Perform synchronized clear and update PUT requests.
@@ -147,7 +151,7 @@ export async function syncDataToSpreadsheet(
 
   // B. Write to "Period Care Logs"
   const resPeriod = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Period%20Care%20Logs!A1:B20?valueInputOption=USER_ENTERED`,
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Period%20Care%20Logs!A1:H500?valueInputOption=USER_ENTERED`,
     {
       method: "PUT",
       headers: {

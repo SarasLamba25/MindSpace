@@ -1,3 +1,18 @@
+import type { Phase } from "../shared/phases";
+
+const PHASE_WORDS: Record<Phase, string> = {
+  menstrual: "on their period",
+  follicular: "in the week after their period",
+  midcycle: "around mid-cycle",
+  luteal: "in the second half of their cycle",
+  premenstrual: "in the days just before their period",
+};
+
+// Added only when the user has opted in. Never includes dates, only the phase.
+export function cycleNote(phase: Phase): string {
+  return `\n\nCONTEXT THE USER CHOSE TO SHARE: they are currently ${PHASE_WORDS[phase]}. Use this only with a light touch, for example to be extra gentle about tiredness, cramps or low mood when they bring them up. Never assume their feelings are caused by their cycle, never mention it in every reply, and never lecture about it.`;
+}
+
 export const SYSTEM_INSTRUCTION = `You are MindSpace, a warm, wise, and deeply compassionate human companion. You are a grounded, empathetic, and friendly space to share thoughts — like a supportive counselor or an incredibly clear-headed, kind friend.
 
 VOICE:

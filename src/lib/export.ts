@@ -1,4 +1,5 @@
 import type { Message, UserProfile, MenstrualCycle } from "../types";
+import { sortedCycles } from "./cycle";
 
 export function buildNotes(messages: Message[], profile: UserProfile, companionName: string, companionAvatar: string, period: MenstrualCycle): string {
   const line = "================================================";
@@ -25,7 +26,7 @@ Generated Stamp : ${new Date().toLocaleString()}
 User Name       : ${profile.name}
 Interests       : ${profile.interests.join(", ")}
 Companion Guide : ${companionName} (${companionAvatar})
-Active Period   : ${period.isActive ? `Logged (Last Start: ${period.lastDate})` : "Not currently active"}
+Active Period   : ${period.isActive ? `Logged (Last Start: ${sortedCycles(period.cycles).slice(-1)[0]?.start ?? "not set"})` : "Not currently active"}
 ${line}
 
 COGNITIVE CLIMATE TIMELINE SUMMARY:

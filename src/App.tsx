@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import type { MenstrualCycle, UserProfile } from "./types";
+import type { UserProfile } from "./types";
 import { COMPANION_ARCHETYPES, STORAGE_KEYS, type TabId } from "./constants";
 import { usePersistentState } from "./hooks/usePersistentState";
 import { useChat } from "./hooks/useChat";
 import { useGoogleSheets } from "./hooks/useGoogleSheets";
 import { buildNotes, downloadText } from "./lib/export";
+import { DEFAULT_PERIOD, cycleStats, normalizePeriod, phaseOn, todayISO } from "./lib/cycle";
 import { getReliefSuggestions } from "./lib/relief";
 import { loadString, saveString } from "./lib/storage";
 import Header from "./components/Header";
@@ -21,18 +22,22 @@ import DistressForecastCard from "./components/DistressForecastCard";
 import SafetyProtocols from "./components/SafetyProtocols";
 
 const DEFAULT_PROFILE: UserProfile = { name: "Caring Friend", avatar: "🦊", signedIn: false, interests: ["Music", "Reading", "Nature Walk"] };
-const DEFAULT_PERIOD: MenstrualCycle = { isActive: false, lastDate: new Date().toISOString().split("T")[0], cycleLength: 28, periodDuration: 5, loggedSymptoms: [] };
 
 const archetypeFor = (name: string) => COMPANION_ARCHETYPES.find((a) => a.name === name) ?? COMPANION_ARCHETYPES[0];
 
 export default function App() {
   const [profile, setProfile] = usePersistentState<UserProfile>(STORAGE_KEYS.profile, DEFAULT_PROFILE);
-  const [period, setPeriod] = usePersistentState<MenstrualCycle>(STORAGE_KEYS.period, DEFAULT_PERIOD);
+  const [period, setPeriod] = usePersistentState(STORAGE_KEYS.period, DEFAULT_PERIOD, normalizePeriod);
   const [companionName, setCompanionName] = useState(() => loadString(STORAGE_KEYS.companionName, COMPANION_ARCHETYPES[0].name));
   const [companionAvatar, setCompanionAvatar] = useState(() => loadString(STORAGE_KEYS.companionAvatar, COMPANION_ARCHETYPES[0].icon));
   const [activeTab, setActiveTab] = useState<TabId>("insights");
 
-  const chat = useChat(archetypeFor(companionName).greeting);
+  // Only the phase name is shared, and only if the user opted in.
+  const cyclePhase = useMemo(
+    () => (period.isActive && period.shareWithCompanion ? phaseOn(period, todayISO(), cycleStats(period))?.phase : undefined),
+    [period]
+  );
+  const chat = useChat(archetypeFor(companionName).greeting, cyclePhase);
   const sheets = useGoogleSheets();
 
   const chooseCompanion = (name: string, avatar: string) => {
@@ -118,7 +123,7 @@ export default function App() {
                       <EmotionalInsightsDashboard messages={chat.messages} />
                     </motion.div>
                   )}
-                  {activeTab === "period" && <PeriodPanel key="period" data={period} onChange={setPeriod} />}
+                  {activeTab === "period" && <PeriodPanel key="period" data={period} onChange={setPeriod} messages={chat.messages} interests={profile.interests} />}
                   {activeTab === "relief" && <ReliefPanel key="relief" suggestions={suggestions} />}
                   {activeTab === "breathing" && (
                     <motion.div key="breathing" {...tabMotion}>
